@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเบิกจ่ายอุปกรณ์ - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #f4f7f6; } /* Slight bg color tweak to match reference */
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation -->
+    <header class="bg-white px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-[#3b82f6] rounded-xl flex items-center justify-center shadow-md shadow-blue-500/20">
+                <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-slate-800 font-bold leading-tight">ระบบเบิกจ่ายอุปกรณ์</h1>
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                    <span>V1.2.2</span>
+                    <span class="flex items-center gap-1 text-emerald-500 font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        ออนไลน์
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+                <button class="flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-blue-600 hover:bg-slate-50 transition-colors shadow-sm">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                    แชร์รหัสห้อง
+                </button>
+                <button class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 border border-slate-200 shadow-sm rounded-full transition-colors" onclick="location.reload()">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </button>
+            </div>
+            
+            <div class="flex items-center gap-1 bg-[#0f172a] text-white rounded-full p-1 pl-4 pr-1 shadow-md">
+                <svg class="w-4 h-4 text-purple-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+                <span class="text-xs font-bold mr-2 ml-1" id="navUsername">ADMIN</span>
+                <span class="text-[10px] font-bold bg-[#3b82f6] px-2 py-0.5 rounded-full" id="navRole">ADMIN</span>
+                <button onclick="logout()" class="ml-2 p-1.5 text-red-400 hover:text-red-300 hover:bg-white/10 rounded-full transition-colors" title="ออกจากระบบ">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Secondary Navigation Tabs -->
+    <nav class="bg-white px-8 flex gap-8 shadow-sm">
+        <a href="dashboard.html" class="py-4 text-sm font-bold text-blue-600 border-b-[3px] border-blue-600">ภาพรวม</a>
+        <a href="checkout.html" class="py-4 text-sm font-bold text-slate-400 hover:text-slate-800 transition-colors">เบิกจ่าย</a>
+        <a href="return.html" class="py-4 text-sm font-bold text-slate-400 hover:text-slate-800 transition-colors">รับคืน</a>
+        <a href="inventory.html" class="py-4 text-sm font-bold text-slate-400 hover:text-slate-800 transition-colors">คลังพัสดุ</a>
+        <a href="settings.html" class="py-4 text-sm font-bold text-slate-400 hover:text-slate-800 transition-colors">ตั้งค่าระบบ</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8 max-w-7xl mx-auto w-full">
+        <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">ภาพรวมระบบ <span class="text-blue-600">(DASHBOARD)</span></h2>
+
+        <!-- Top Stats Row -->
+        <div class="grid grid-cols-4 gap-6 mb-6">
+            <!-- Total -->
+            <div class="bg-white rounded-3xl p-6 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-1 rounded-md">ทั้งหมด</span>
+                </div>
+                <div class="text-3xl font-bold text-slate-800 mb-1" id="stat-total">0</div>
+                <div class="text-xs font-bold text-slate-400">คำขอเบิก</div>
+            </div>
+
+            <!-- Pending -->
+            <div class="bg-white rounded-3xl p-6 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 bg-orange-50 rounded-full flex items-center justify-center text-orange-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <span class="text-[10px] font-bold text-orange-400 bg-orange-50 px-2 py-1 rounded-md">PENDING</span>
+                </div>
+                <div class="text-3xl font-bold text-slate-800 mb-1" id="stat-pending">0</div>
+                <div class="text-xs font-bold text-slate-400">รอการอนุมัติ</div>
+            </div>
+
+            <!-- Active -->
+            <div class="bg-white rounded-3xl p-6 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-blue-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    </div>
+                    <span class="text-[10px] font-bold text-blue-400 bg-blue-50 px-2 py-1 rounded-md">ACTIVE</span>
+                </div>
+                <div class="text-3xl font-bold text-slate-800 mb-1" id="stat-active">0</div>
+                <div class="text-xs font-bold text-slate-400">กำลังถูกยืม</div>
+            </div>
+
+            <!-- Alert -->
+            <div class="bg-white rounded-3xl p-6 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 bg-red-50 rounded-full flex items-center justify-center text-red-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    </div>
+                    <span class="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-1 rounded-md">ALERT</span>
+                </div>
+                <div class="text-3xl font-bold text-slate-800 mb-1" id="stat-alert">0</div>
+                <div class="text-xs font-bold text-slate-400">พัสดุใกล้หมดสต๊อก</div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-12 gap-6 mb-6">
+            <!-- Donut Chart -->
+            <div class="col-span-4 bg-white rounded-[2rem] p-6 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col">
+                <div class="flex items-center gap-2 mb-6">
+                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+                    <h3 class="text-sm font-bold text-slate-700">สัดส่วนประเภทการเบิก</h3>
+                </div>
+                
+                <div class="relative w-48 h-48 mx-auto mb-6">
+                    <canvas id="typeChart"></canvas>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <span class="text-2xl font-bold text-slate-800" id="chart-total">0</span>
+                        <span class="text-[10px] font-bold text-slate-400">รายการรวม</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3 mt-auto">
+                    <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50 shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="text-blue-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            </span>
+                            <span class="text-xs font-bold text-slate-600">ยืม-คืน</span>
+                        </div>
+                        <span class="font-bold text-blue-600" id="legend-borrow">0</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-xl border border-purple-100 bg-purple-50 shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="text-purple-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </span>
+                            <span class="text-xs font-bold text-purple-600">เบิกขาด</span>
+                        </div>
+                        <span class="font-bold text-purple-600" id="legend-take">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="col-span-8 bg-white rounded-[2rem] p-6 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col relative overflow-hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <h3 class="text-sm font-bold text-slate-700">ยอดนิยม 5 อันดับแรก</h3>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">เรียงตามจำนวนที่เบิก</span>
+                </div>
+                
+                <!-- Custom Bar Chart UI since the design uses custom horizontal bars -->
+                <div class="flex flex-col gap-6" id="popularItemsContainer">
+                    <!-- Populated by JS -->
+                    <div class="flex flex-col gap-2 opacity-50">
+                        <div class="flex justify-between text-xs font-bold text-slate-700">
+                            <span>กำลังโหลด...</span>
+                            <span class="text-blue-600">0</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2.5">
+                            <div class="bg-[#38bdf8] h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Status Bar -->
+        <div class="bg-[#0f172a] rounded-[2rem] p-6 shadow-xl relative overflow-hidden">
+            <div class="flex items-center gap-2 mb-6">
+                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                <h3 class="text-sm font-bold text-white">ภาพรวมสถานะคำขอทั้งหมด</h3>
+            </div>
+            
+            <!-- Stacked Bar -->
+            <div class="w-full h-6 rounded-full flex mb-6 overflow-hidden bg-slate-800" id="statusBar">
+                <div class="h-full bg-emerald-500 transition-all duration-1000" id="bar-approved" style="width: 0%"></div>
+                <div class="h-full bg-orange-500 transition-all duration-1000" id="bar-pending" style="width: 0%"></div>
+                <div class="h-full bg-red-500 transition-all duration-1000" id="bar-rejected" style="width: 0%"></div>
+                <div class="h-full bg-slate-500 transition-all duration-1000" id="bar-returned" style="width: 0%"></div>
+            </div>
+
+            <!-- Stats Boxes -->
+            <div class="grid grid-cols-4 gap-4">
+                <div class="bg-[#1e293b] rounded-xl p-4 flex flex-col justify-center">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+                        <span class="text-[10px] font-bold text-slate-400">อนุมัติแล้ว</span>
+                    </div>
+                    <span class="text-xl font-bold text-white pl-4" id="btm-approved">0</span>
+                </div>
+                <div class="bg-[#1e293b] rounded-xl p-4 flex flex-col justify-center">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.8)]"></span>
+                        <span class="text-[10px] font-bold text-slate-400">รอตรวจสอบ</span>
+                    </div>
+                    <span class="text-xl font-bold text-white pl-4" id="btm-pending">0</span>
+                </div>
+                <div class="bg-[#1e293b] rounded-xl p-4 flex flex-col justify-center">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]"></span>
+                        <span class="text-[10px] font-bold text-slate-400">ไม่อนุมัติ</span>
+                    </div>
+                    <span class="text-xl font-bold text-white pl-4" id="btm-rejected">0</span>
+                </div>
+                <div class="bg-[#1e293b] rounded-xl p-4 flex flex-col justify-center">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-slate-500 shadow-[0_0_8px_rgba(100,116,139,0.8)]"></span>
+                        <span class="text-[10px] font-bold text-slate-400">คืนแล้ว</span>
+                    </div>
+                    <span class="text-xl font-bold text-white pl-4" id="btm-returned">0</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // *** IMPORTANT: Replace with your deployed Web App URL ***
+        const API_URL = 'https://script.google.com/macros/s/AKfycbyhbOLehWu-T0vcvK2aGRf67a24hAt7xsB_oqb79AYnD1LbnzT28PlTFlCCTRAPOOTx/exec';
+
+        // Auth Check
+        const userStr = sessionStorage.getItem('user');
+        if (!userStr) {
+            window.location.href = 'index.html';
+        }
+        
+        let user;
+        try {
+            user = JSON.parse(userStr);
+            document.getElementById('navUsername').innerText = user.username.toUpperCase();
+            document.getElementById('navRole').innerText = user.role.toUpperCase();
+        } catch (e) {
+            window.location.href = 'index.html';
+        }
+
+        function logout() {
+            sessionStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // Initialize Chart
+        let typeChartInstance = null;
+
+        function renderDonutChart(borrow, take) {
+            const ctx = document.getElementById('typeChart').getContext('2d');
+            
+            if (typeChartInstance) {
+                typeChartInstance.destroy();
+            }
+
+            typeChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ยืม-คืน', 'เบิกขาด'],
+                    datasets: [{
+                        data: [borrow, take],
+                        backgroundColor: ['#3b82f6', '#f3e8ff'], // Blue and light purple as per design
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPopularItems(popularList) {
+            const container = document.getElementById('popularItemsContainer');
+            container.innerHTML = '';
+
+            if (!popularList || popularList.length === 0) {
+                container.innerHTML = '<div class="text-center text-slate-400 text-sm py-4">ไม่มีข้อมูล</div>';
+                return;
+            }
+
+            const maxVal = Math.max(...popularList.map(i => i.val)) || 1;
+
+            popularList.forEach(item => {
+                const percent = (item.val / maxVal) * 100;
+                const html = `
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between text-[11px] font-bold text-slate-700">
+                            <span>${item.name}</span>
+                            <span class="text-blue-600">${item.val}</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2.5">
+                            <div class="bg-[#38bdf8] h-2.5 rounded-full transition-all duration-1000" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        async function fetchDashboardData() {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'getDashboard' })
+                });
+
+                const result = await response.json();
+                if (result.status === 'success') {
+                    const { stats, types, popular, statusSummary } = result;
+
+                    // Update Top Stats
+                    document.getElementById('stat-total').innerText = stats.totalRequests;
+                    document.getElementById('stat-pending').innerText = stats.pending;
+                    document.getElementById('stat-active').innerText = stats.active;
+                    document.getElementById('stat-alert').innerText = stats.alert;
+
+                    // Update Charts Side Legend
+                    document.getElementById('chart-total').innerText = types.borrow + types.take;
+                    document.getElementById('legend-borrow').innerText = types.borrow;
+                    document.getElementById('legend-take').innerText = types.take;
+                    
+                    renderDonutChart(types.borrow, types.take);
+                    renderPopularItems(popular);
+
+                    // Update Bottom Status
+                    const totalS = statusSummary.approved + statusSummary.pending + statusSummary.rejected + statusSummary.returned || 1; 
+
+                    document.getElementById('btm-approved').innerText = statusSummary.approved;
+                    document.getElementById('btm-pending').innerText = statusSummary.pending;
+                    document.getElementById('btm-rejected').innerText = statusSummary.rejected;
+                    document.getElementById('btm-returned').innerText = statusSummary.returned;
+
+                    document.getElementById('bar-approved').style.width = (statusSummary.approved / totalS * 100) + '%';
+                    document.getElementById('bar-pending').style.width = (statusSummary.pending / totalS * 100) + '%';
+                    document.getElementById('bar-rejected').style.width = (statusSummary.rejected / totalS * 100) + '%';
+                    document.getElementById('bar-returned').style.width = (statusSummary.returned / totalS * 100) + '%';
+                }
+            } catch (error) {
+                console.error('Failed to fetch dashboard data:', error);
+            }
+        }
+
+        // Initialize empty state to match design 
+        renderDonutChart(1, 0); // Fake data to match screenshot initially until load
+        
+        // Load actual data
+        fetchDashboardData();
+
+    </script>
+</body>
+</html>

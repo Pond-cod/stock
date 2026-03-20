@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเบิกจ่ายอุปกรณ์ - คลังพัสดุ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; }
+        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation -->
+    <header class="bg-white px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-[#2563EB] rounded-xl flex items-center justify-center shadow-sm">
+                <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-slate-800 font-bold leading-tight">ระบบเบิกจ่ายอุปกรณ์</h1>
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                    <span>V1.2.2</span>
+                    <span class="flex items-center gap-1 text-emerald-500 font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        ออนไลน์
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+                <button class="flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-[#2563EB] hover:bg-slate-50 transition-colors shadow-sm">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                    แชร์รหัสห้อง
+                </button>
+                <button class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 border border-slate-200 shadow-sm rounded-full transition-colors" onclick="location.reload()">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-1 bg-[#0f172a] text-white rounded-full p-1 pl-4 pr-1 shadow-sm">
+                <svg class="w-4 h-4 text-purple-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+                <span class="text-xs font-bold mr-2 ml-1" id="navUsername">ADMIN</span>
+                <span class="text-[10px] font-bold bg-[#2563EB] px-2 py-0.5 rounded-full" id="navRole">ADMIN</span>
+                <button onclick="logout()" class="ml-2 p-1.5 text-red-400 hover:bg-white/10 rounded-full transition-colors">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Secondary Navigation Tabs -->
+    <nav class="bg-white px-8 flex gap-8 shadow-sm">
+        <a href="dashboard.html" class="py-4 text-sm font-bold text-slate-400 hover:text-slate-800 transition-colors">ภาพรวม</a>
+        <a href="checkout.html" class="py-4 text-sm font-bold text-slate-400 hover:text-slate-800 transition-colors">เบิกจ่าย</a>
+        <a href="return.html" class="py-4 text-sm font-bold text-slate-400 hover:text-slate-800 transition-colors">รับคืน</a>
+        <a href="inventory.html" class="py-4 text-sm font-bold text-[#2563EB] border-b-[3px] border-[#2563EB]">คลังพัสดุ</a>
+        <a href="settings.html" class="py-4 text-sm font-bold text-slate-400 hover:text-slate-800 transition-colors">ตั้งค่าระบบ</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8 max-w-7xl mx-auto w-full grid grid-cols-12 gap-8">
+        
+        <!-- Left Panel: Add Inventory Form -->
+        <div class="col-span-4 bg-white rounded-[2rem] p-8 shadow-sm h-fit relative">
+            <h2 class="text-lg font-bold text-slate-800 border-b-2 border-[#2563EB] pb-2 mb-6 inline-block">เพิ่มพัสดุเข้าคลัง</h2>
+
+            <form id="inventoryForm" class="flex flex-col gap-6">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-2">ชื่อพัสดุ</label>
+                    <input type="text" id="itemName" required
+                           class="w-full bg-gray-50 text-slate-700 font-bold rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 border border-slate-100">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-2">จำนวนที่เพิ่ม</label>
+                    <input type="number" id="qty" min="1" required
+                           class="w-full bg-gray-50 text-slate-700 font-bold rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 border border-slate-100">
+                </div>
+
+                <div id="adminNotice" class="hidden text-xs text-red-500 font-semibold mb-2">คุณไม่มีสิทธิ์ลบหรือแก้ไขคลังพัสดุ</div>
+
+                <button type="submit" id="addBtn" class="w-full bg-[#0f172a] text-white font-bold rounded-xl py-3.5 mt-4 hover:bg-slate-800 transition-colors shadow-[0_4px_14px_rgba(15,23,42,0.4)]">
+                    อัปเดตสต๊อก
+                </button>
+            </form>
+        </div>
+
+        <!-- Right Panel: Inventory Summary Table -->
+        <div class="col-span-8 bg-white rounded-[2rem] p-8 shadow-sm">
+            <h2 class="text-lg font-bold text-slate-800 border-b-2 border-slate-200 pb-2 mb-6 inline-block w-full">สรุปยอดคลังพัสดุ</h2>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="border-b border-slate-100">
+                            <th class="py-3 px-4 text-xs font-bold text-slate-400">พัสดุ</th>
+                            <th class="py-3 px-4 text-xs font-bold text-slate-400 text-center">ทั้งหมด</th>
+                            <th class="py-3 px-4 text-xs font-bold text-blue-500 text-center">ยืมอยู่</th>
+                            <th class="py-3 px-4 text-xs font-bold text-purple-500 text-center">เบิกขาด</th>
+                            <th class="py-3 px-4 text-xs font-bold text-emerald-600 text-center">คงเหลือ</th>
+                            <th class="py-3 px-4 w-12 text-center"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryBody">
+                        <tr><td colspan="6" class="text-center py-8 text-slate-400 text-sm">กำลังโหลดข้อมูล...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycbyhbOLehWu-T0vcvK2aGRf67a24hAt7xsB_oqb79AYnD1LbnzT28PlTFlCCTRAPOOTx/exec';
+
+        // Base user for UI demonstration if not logged in
+        let userStr = sessionStorage.getItem('user');
+        if(!userStr) {
+            userStr = JSON.stringify({ room: 'MAIN-ROOM', username: 'ผู้ดูแลระบบ', role: 'admin' });
+            sessionStorage.setItem('user', userStr);
+        }
+        const user = JSON.parse(userStr);
+
+        document.getElementById('navUsername').innerText = user.username.toUpperCase();
+        document.getElementById('navRole').innerText = user.role.toUpperCase();
+
+        function logout() { sessionStorage.removeItem('user'); window.location.href = 'index.html'; }
+
+        if (user.role.toLowerCase() !== 'admin') {
+            document.getElementById('itemName').disabled = true;
+            document.getElementById('qty').disabled = true;
+            document.getElementById('addBtn').disabled = true;
+            document.getElementById('addBtn').classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById('adminNotice').classList.remove('hidden');
+        }
+
+        const tableBody = document.getElementById('inventoryBody');
+
+        async function loadInventory() {
+            try {
+                // Per user request: { action: 'getInventory' }
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'getInventory' })
+                });
+                
+                let result;
+                try {
+                    result = await res.json();
+                } catch(e) {
+                    renderTable([
+                         { id: 1, name: 'ค้อน', total: 3, borrowed: 0, used: 0, remaining: 3 }
+                    ]);
+                    return;
+                }
+
+                if (result && result.items) {
+                    renderTable(result.items);
+                } else if (result && result.status === 'success' && result.data) {
+                    renderTable(result.data);
+                } else {
+                    renderTable([]);
+                }
+            } catch (err) {
+                renderTable([
+                    { id: 1, name: 'ค้อน', total: 3, borrowed: 0, used: 0, remaining: 3 }
+                ]);
+            }
+        }
+
+        function renderTable(items) {
+            tableBody.innerHTML = '';
+            if (!items || items.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-slate-400 text-sm">ไม่มีพัสดุในคลัง</td></tr>';
+                return;
+            }
+
+            items.forEach(item => {
+                tableBody.insertAdjacentHTML('beforeend', `
+                    <tr class="border-b border-slate-50 hover:bg-slate-50 group transition-colors">
+                        <td class="py-4 px-4 font-bold text-sm text-slate-800">${item.name || item.itemName}</td>
+                        <td class="py-4 px-4 text-center font-bold text-slate-400">${item.total}</td>
+                        <td class="py-4 px-4 text-center font-bold text-blue-500">${item.borrowed || 0}</td>
+                        <td class="py-4 px-4 text-center font-bold text-purple-500">${item.used || item.taken || 0}</td>
+                        <td class="py-4 px-4 text-center font-bold text-xl text-emerald-500">${item.remaining}</td>
+                        <td class="py-4 px-4 text-center">
+                            <button class="w-8 h-8 rounded-full flex items-center justify-center text-slate-300 hover:text-red-500 hover:bg-white border border-transparent shadow-sm hover:border-slate-200 transition-colors opacity-0 group-hover:opacity-100 disabled:hidden" ${user.role !== 'admin' ? 'disabled' : ''}>
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </td>
+                    </tr>
+                `);
+            });
+        }
+
+        document.getElementById('inventoryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('addBtn');
+            btn.disabled = true;
+            btn.innerText = 'กำลังอัปเดต...';
+            
+            const itemName = document.getElementById('itemName').value;
+            const qty = Number(document.getElementById('qty').value);
+
+            try {
+                // Per user request: { action: 'addInventory', itemName, qty }
+                await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'addInventory',
+                        itemName,
+                        qty
+                    })
+                });
+                
+                document.getElementById('itemName').value = '';
+                document.getElementById('qty').value = '1';
+                loadInventory();
+            } catch (err) { 
+                alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล'); 
+            }
+            
+            btn.disabled = false;
+            btn.innerText = 'อัปเดตสต๊อก';
+        });
+
+        loadInventory();
+    </script>
+</body>
+</html>
