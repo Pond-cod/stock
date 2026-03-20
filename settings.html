@@ -144,22 +144,44 @@
     <script>
         const API_URL = 'https://script.google.com/macros/s/AKfycbyhbOLehWu-T0vcvK2aGRf67a24hAt7xsB_oqb79AYnD1LbnzT28PlTFlCCTRAPOOTx/exec';
 
+        
         const userStr = sessionStorage.getItem('user');
         if (!userStr) window.location.href = 'index.html';
         const currentUser = JSON.parse(userStr);
+        const userRole = (currentUser.role || 'user').toLowerCase();
 
-        document.getElementById('navUsername').innerText = (currentUser.username || 'ADMIN').toUpperCase();
-        document.getElementById('navRole').innerText = (currentUser.role || 'ADMIN').toUpperCase();
-
-        if (currentUser.role && currentUser.role.toLowerCase() !== 'admin') {
-            document.getElementById('adminPanel').style.opacity = '0.5';
-            document.getElementById('adminPanel').style.pointerEvents = 'none';
+        // RBAC Route Protection
+        const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
+        const restrictedPages = {
+            'user': ['return.html', 'inventory.html', 'settings.html'],
+            'approver': ['settings.html'],
+            'inventory manager': ['settings.html']
+        };
+        if (restrictedPages[userRole] && restrictedPages[userRole].includes(currentPage)) {
+            window.location.href = 'dashboard.html';
         }
 
-        function logout() {
-            sessionStorage.removeItem('user');
-            window.location.href = 'index.html';
-        }
+        // Setup Header UI
+        document.getElementById('navUsername').innerText = (currentUser.username || 'USER').toUpperCase();
+        const navRole = document.getElementById('navRole');
+        navRole.innerText = userRole.toUpperCase();
+        navRole.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full text-white'; 
+        if (userRole === 'admin') navRole.classList.add('bg-purple-500');
+        else if (userRole === 'inventory manager') navRole.classList.add('bg-cyan-500');
+        else if (userRole === 'approver') navRole.classList.add('bg-orange-500');
+        else navRole.classList.add('bg-blue-500'); 
+        
+        // Hide Navigation Tabs
+        const navLinks = document.querySelectorAll('nav a');
+        navLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            if (restrictedPages[userRole] && restrictedPages[userRole].includes(href)) {
+                link.style.display = 'none';
+            }
+        });
+
+        function logout() { sessionStorage.removeItem('user'); window.location.href = 'index.html'; }
+
 
         // ==========================================
         // API FETCH AND RENDER USERS

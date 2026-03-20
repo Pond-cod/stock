@@ -45,9 +45,11 @@
             </div>
             
             <div class="flex items-center gap-1 bg-[#0f172a] text-white rounded-full p-1 pl-4 pr-1 shadow-md">
-                <svg class="w-4 h-4 text-purple-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
-                <span class="text-xs font-bold mr-2 ml-1" id="navUsername">ADMIN</span>
-                <span class="text-[10px] font-bold bg-[#3b82f6] px-2 py-0.5 rounded-full" id="navRole">ADMIN</span>
+                <div class="flex items-center cursor-pointer hover:bg-slate-800 rounded-full py-1 -my-1 transition-colors" onclick="document.getElementById('passwordModal').classList.toggle('hidden')" title="คลิกเพื่อเปลี่ยนรหัสผ่าน">
+                    <svg class="w-4 h-4 text-purple-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+                    <span class="text-xs font-bold mr-2 ml-1" id="navUsername">ADMIN</span>
+                    <span class="text-[10px] font-bold bg-[#3b82f6] px-2 py-0.5 rounded-full" id="navRole">ADMIN</span>
+                </div>
                 <button onclick="logout()" class="ml-2 p-1.5 text-red-400 hover:text-red-300 hover:bg-white/10 rounded-full transition-colors" title="ออกจากระบบ">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                 </button>
@@ -65,7 +67,20 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="flex-1 p-8 max-w-7xl mx-auto w-full">
+    <main class="flex-1 p-8 max-w-7xl mx-auto w-full relative">
+
+        <!-- User Password Modal -->
+        <div id="passwordModal" class="hidden absolute top-0 right-8 bg-white p-6 rounded-3xl shadow-xl w-80 z-50 border border-slate-100 flex flex-col gap-3">
+            <h3 class="font-bold text-slate-700 text-sm">🔑 เปลี่ยนรหัสผ่านของคุณ</h3>
+            <form id="dashPasswordForm" class="flex flex-col gap-2">
+                <input type="password" id="oldPass" placeholder="รหัสผ่านปัจจุบัน" required class="w-full bg-slate-50 text-slate-700 font-bold rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500 border border-slate-100 text-sm">
+                <input type="password" id="newPass" placeholder="รหัสผ่านใหม่" required class="w-full bg-slate-50 text-slate-700 font-bold rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500 border border-slate-100 text-sm mb-1">
+                <div class="flex gap-2">
+                    <button type="button" onclick="document.getElementById('passwordModal').classList.add('hidden')" class="bg-slate-100 text-slate-500 font-bold rounded-xl py-2 w-1/3 hover:bg-slate-200 transition-colors text-xs">ปิด</button>
+                    <button type="submit" id="btnDashUpdatePass" class="bg-blue-600 text-white font-bold rounded-xl py-2 w-2/3 hover:bg-blue-700 transition-colors text-xs">บันทึกรหัสผ่าน</button>
+                </div>
+            </form>
+        </div>
         <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">ภาพรวมระบบ <span class="text-blue-600">(DASHBOARD)</span></h2>
 
         <!-- Top Stats Row -->
@@ -238,24 +253,44 @@
         const API_URL = 'https://script.google.com/macros/s/AKfycbyhbOLehWu-T0vcvK2aGRf67a24hAt7xsB_oqb79AYnD1LbnzT28PlTFlCCTRAPOOTx/exec';
 
         // Auth Check
-        const userStr = sessionStorage.getItem('user');
-        if (!userStr) {
-            window.location.href = 'index.html';
-        }
         
-        let user;
-        try {
-            user = JSON.parse(userStr);
-            document.getElementById('navUsername').innerText = user.username.toUpperCase();
-            document.getElementById('navRole').innerText = user.role.toUpperCase();
-        } catch (e) {
-            window.location.href = 'index.html';
+        const userStr = sessionStorage.getItem('user');
+        if (!userStr) window.location.href = 'index.html';
+        const currentUser = JSON.parse(userStr);
+        const userRole = (currentUser.role || 'user').toLowerCase();
+
+        // RBAC Route Protection
+        const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
+        const restrictedPages = {
+            'user': ['return.html', 'inventory.html', 'settings.html'],
+            'approver': ['settings.html'],
+            'inventory manager': ['settings.html']
+        };
+        if (restrictedPages[userRole] && restrictedPages[userRole].includes(currentPage)) {
+            window.location.href = 'dashboard.html';
         }
 
-        function logout() {
-            sessionStorage.removeItem('user');
-            window.location.href = 'index.html';
-        }
+        // Setup Header UI
+        document.getElementById('navUsername').innerText = (currentUser.username || 'USER').toUpperCase();
+        const navRole = document.getElementById('navRole');
+        navRole.innerText = userRole.toUpperCase();
+        navRole.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full text-white'; 
+        if (userRole === 'admin') navRole.classList.add('bg-purple-500');
+        else if (userRole === 'inventory manager') navRole.classList.add('bg-cyan-500');
+        else if (userRole === 'approver') navRole.classList.add('bg-orange-500');
+        else navRole.classList.add('bg-blue-500'); 
+        
+        // Hide Navigation Tabs
+        const navLinks = document.querySelectorAll('nav a');
+        navLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            if (restrictedPages[userRole] && restrictedPages[userRole].includes(href)) {
+                link.style.display = 'none';
+            }
+        });
+
+        function logout() { sessionStorage.removeItem('user'); window.location.href = 'index.html'; }
+
 
         // Initialize Chart
         let typeChartInstance = null;
@@ -373,6 +408,39 @@
         // Load actual data
         fetchDashboardData();
 
+        const dashPasswordForm = document.getElementById('dashPasswordForm');
+        if (dashPasswordForm) {
+            dashPasswordForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btnUpdatePass = document.getElementById('btnDashUpdatePass');
+                const oldPassword = document.getElementById('oldPass').value.trim();
+                const newPassword = document.getElementById('newPass').value.trim();
+                
+                btnUpdatePass.disabled = true;
+                btnUpdatePass.innerText = 'กำลังอัปเดต...';
+                
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'updatePassword', username: currentUser.username, oldPassword, newPassword })
+                    });
+                    const result = await response.json();
+                    
+                    if (result.status === 'success' || (response.ok && !result.error)) {
+                        alert('อัปเดตรหัสผ่านสำเร็จ!');
+                        dashPasswordForm.reset();
+                        document.getElementById('passwordModal').classList.add('hidden');
+                    } else {
+                        alert(result.message || 'รหัสผ่านปัจจุบันไม่ถูกต้อง');
+                    }
+                } catch (error) {
+                    alert('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้');
+                } finally {
+                    btnUpdatePass.disabled = false;
+                    btnUpdatePass.innerText = 'บันทึกรหัสผ่าน';
+                }
+            });
+        }
     </script>
 </body>
 </html>

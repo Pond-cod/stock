@@ -119,19 +119,46 @@
         const API_URL = 'https://script.google.com/macros/s/AKfycbyhbOLehWu-T0vcvK2aGRf67a24hAt7xsB_oqb79AYnD1LbnzT28PlTFlCCTRAPOOTx/exec';
 
         // Base user for UI demonstration if not logged in
-        let userStr = sessionStorage.getItem('user');
-        if(!userStr) {
-            userStr = JSON.stringify({ room: 'MAIN-ROOM', username: 'ผู้ดูแลระบบ', role: 'admin' });
-            sessionStorage.setItem('user', userStr);
-        }
-        const user = JSON.parse(userStr);
+        
+        const userStr = sessionStorage.getItem('user');
+        if (!userStr) window.location.href = 'index.html';
+        const currentUser = JSON.parse(userStr);
+        const userRole = (currentUser.role || 'user').toLowerCase();
 
-        document.getElementById('navUsername').innerText = user.username.toUpperCase();
-        document.getElementById('navRole').innerText = user.role.toUpperCase();
+        // RBAC Route Protection
+        const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
+        const restrictedPages = {
+            'user': ['return.html', 'inventory.html', 'settings.html'],
+            'approver': ['settings.html'],
+            'inventory manager': ['settings.html']
+        };
+        if (restrictedPages[userRole] && restrictedPages[userRole].includes(currentPage)) {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Setup Header UI
+        document.getElementById('navUsername').innerText = (currentUser.username || 'USER').toUpperCase();
+        const navRole = document.getElementById('navRole');
+        navRole.innerText = userRole.toUpperCase();
+        navRole.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full text-white'; 
+        if (userRole === 'admin') navRole.classList.add('bg-purple-500');
+        else if (userRole === 'inventory manager') navRole.classList.add('bg-cyan-500');
+        else if (userRole === 'approver') navRole.classList.add('bg-orange-500');
+        else navRole.classList.add('bg-blue-500'); 
+        
+        // Hide Navigation Tabs
+        const navLinks = document.querySelectorAll('nav a');
+        navLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            if (restrictedPages[userRole] && restrictedPages[userRole].includes(href)) {
+                link.style.display = 'none';
+            }
+        });
 
         function logout() { sessionStorage.removeItem('user'); window.location.href = 'index.html'; }
 
-        if (user.role.toLowerCase() !== 'admin') {
+
+        if (userRole === 'user') {
             document.getElementById('itemName').disabled = true;
             document.getElementById('qty').disabled = true;
             document.getElementById('addBtn').disabled = true;
@@ -189,7 +216,7 @@
                         <td class="py-4 px-4 text-center font-bold text-purple-500">${item.used || item.taken || 0}</td>
                         <td class="py-4 px-4 text-center font-bold text-xl text-emerald-500">${item.remaining}</td>
                         <td class="py-4 px-4 text-center">
-                            <button class="w-8 h-8 rounded-full flex items-center justify-center text-slate-300 hover:text-red-500 hover:bg-white border border-transparent shadow-sm hover:border-slate-200 transition-colors opacity-0 group-hover:opacity-100 disabled:hidden" ${user.role !== 'admin' ? 'disabled' : ''}>
+                            <button class="w-8 h-8 rounded-full flex items-center justify-center text-slate-300 hover:text-red-500 hover:bg-white border border-transparent shadow-sm hover:border-slate-200 transition-colors opacity-0 group-hover:opacity-100 disabled:hidden" ${userRole === 'user' ? 'disabled' : ''}>
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                             </button>
                         </td>
