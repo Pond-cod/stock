@@ -45,6 +45,8 @@ function doPost(e) {
       case 'addInventory': result = handleAddInventory(payload); break;
       case 'getTransactions': result = handleGetTransactions(payload); break;
       case 'checkout': result = handleCheckout(payload); break;
+      case 'updateTransaction': result = handleUpdateTransaction(payload); break;
+      case 'deleteTransaction': result = handleDeleteTransaction(payload); break;
       case 'returnItem': result = handleReturnItem(payload); break;
       case 'getUsers': result = handleGetUsers(payload); break;
       case 'addUser': result = handleAddUser(payload); break;
@@ -217,6 +219,36 @@ function handleReturnItem(payload) {
   // ... Simplified for the snippet ...
   
   return { status: 'success', message: 'ดำเนินการรับคืนสำเร็จ' };
+}
+
+function handleUpdateTransaction(payload) {
+  const { id, status, approver } = payload;
+  const sheet = getSheet('Transactions');
+  const data = sheet.getDataRange().getValues();
+  
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] == id) {
+      const newStatus = status === 'approve' ? 'อนุมัติแล้ว' : 'ไม่อนุมัติ';
+      sheet.getRange(i + 1, 8).setValue(newStatus); // Status Column H
+      sheet.getRange(i + 1, 9).setValue(approver || ''); // Approver Column I
+      return { status: 'success', message: 'อัปเดตสถานะสำเร็จ' };
+    }
+  }
+  return { status: 'error', message: 'ไม่พบรหัสทำรายการนี้' };
+}
+
+function handleDeleteTransaction(payload) {
+  const { id } = payload;
+  const sheet = getSheet('Transactions');
+  const data = sheet.getDataRange().getValues();
+  
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] == id) {
+      sheet.deleteRow(i + 1);
+      return { status: 'success', message: 'ลบรายการสำเร็จ' };
+    }
+  }
+  return { status: 'error', message: 'ไม่พบรหัสทำรายการนี้' };
 }
 
 function handleGetDashboard(payload) {

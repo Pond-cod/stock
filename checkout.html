@@ -337,9 +337,37 @@
             }
         });
 
-        // Dummy implementations for action buttons if user didn't specify them
-        window.updateStatus = async (id, statusType) => { alert('Status Update for ID: ' + id); };
-        window.deleteTx = async (id) => { alert('Delete Tx ID: ' + id); };
+        window.updateStatus = async (id, statusType) => { 
+            if(!confirm(`ยืนยันการ${statusType === 'approve' ? 'อนุมัติ' : 'ไม่อนุมัติ'}รายการนี้?`)) return;
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'updateTransaction', id, status: statusType, approver: currentUser.username })
+                });
+                const result = await res.json();
+                if(result.status === 'success') {
+                    fetchHistory();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch(e) { alert('เกิดข้อผิดพลาดในการเชื่อมต่อ'); }
+        };
+
+        window.deleteTx = async (id) => { 
+            if(!confirm('คุณแน่ใจหรือไม่ที่จะลบรายการนี้ถาวร?')) return;
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'deleteTransaction', id })
+                });
+                const result = await res.json();
+                if(result.status === 'success') {
+                    fetchHistory();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch(e) { alert('เกิดข้อผิดพลาดในการเชื่อมต่อ'); }
+        };
 
         async function loadInventoryOptions() {
             try {
